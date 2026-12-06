@@ -40,9 +40,15 @@ pre{background:#0f0d0c;border:1px solid #2c2724;border-radius:10px;padding:10px;
 .empty{color:#9c948c}
 `;
 
+/** 本地时间戳。以前用 toISOString()，面板上会比本地时间早 8 小时。 */
+export function localStamp(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 export function renderHtml(result, options = {}) {
   const title = options.title || "语域巡检";
-  const stamp = options.generatedAt || new Date().toISOString().slice(0, 16).replace("T", " ");
+  const stamp = options.generatedAt || localStamp();
   const findings = result.findings || [];
 
   const cards = findings

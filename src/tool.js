@@ -25,7 +25,7 @@ export function defaultRulesPath() {
 
 /**
  * 三种来源：工作区（默认）、单个文件、直接给的文本。
- * 省略 source 就等于「扫工作区」——这是给没有灯下那种导出的用户准备的默认动作。
+ * 省略 source 就等于「扫工作区」——这是给没有现成导出的用户准备的默认动作。
  */
 async function loadText(source, cwd, workspaceDir) {
   const raw = String(source ?? "").trim();

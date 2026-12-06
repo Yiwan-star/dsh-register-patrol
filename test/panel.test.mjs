@@ -64,3 +64,10 @@ test("面板工具：写出文件，内容能用", async () => {
   assert.match(html, /<!doctype html>/);
   assert.match(html, /复述结论/);
 });
+
+test("面板：生成时间用本地时间，不是 UTC（回归）", async () => {
+  const { localStamp } = await import("../src/panel.js");
+  assert.equal(localStamp(new Date(2026, 11, 6, 11, 35)), "2026-12-06 11:35");
+  const html = renderHtml(scan("我心里空着一块"));
+  assert.match(html, /生成于 \d{4}-\d{2}-\d{2} \d{2}:\d{2}/);
+});

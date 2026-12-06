@@ -1,6 +1,6 @@
 {
   "name": "dsh-register-patrol",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "语域巡检：把一段对话里「不像人说的话」按六类挑出来，规则可改，否决库能剪枝。命令行和 DSH 插件两种用法。",
   "type": "module",
   "main": "src/index.js",
