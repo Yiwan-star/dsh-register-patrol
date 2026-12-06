@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, writeFile, mkdir } from "node:fs/promises";
+import { utimesSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -57,4 +58,33 @@ test("面板也能直接扫工作区", async () => {
   const panel = tools.find((t) => t.name === "register_patrol_panel");
   const value = await panel.execute({ out: join(root, "p.html") }, {});
   assert.equal(value.findings, 1);
+});
+
+test("工作区：超过 4 MB 的文件整份跳过，不先读进内存", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "patrol-big-"));
+  await writeFile(join(dir, "small.txt"), "她：我心里空着一块\n", "utf8");
+  await writeFile(join(dir, "big.txt"), "a".repeat(5 * 1024 * 1024), "utf8");
+  const inbox = readInbox(dir);
+  assert.deepEqual(inbox.files, ["small.txt"]);
+  assert.deepEqual(inbox.skipped, ["big.txt"]);
+  assert.match(inbox.text, /我心里空着一块/);
+});
+
+test("工作区：预算不够时先保新的，老的被挤掉", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "patrol-budget-"));
+  const old = join(dir, "old.txt");
+  const fresh = join(dir, "new.txt");
+  await writeFile(old, "a".repeat(3 * 1024 * 1024), "utf8");
+  await writeFile(fresh, "b".repeat(3 * 1024 * 1024), "utf8");
+  utimesSync(old, new Date(2026, 0, 1), new Date(2026, 0, 1));
+  utimesSync(fresh, new Date(2026, 0, 2), new Date(2026, 0, 2));
+  const inbox = readInbox(dir);
+  assert.deepEqual(inbox.files, ["new.txt"]);
+  assert.deepEqual(inbox.skipped, ["old.txt"]);
+});
+
+test("工作区：全都超限时说清楚，不是静默给个空报告", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "patrol-allbig-"));
+  await writeFile(join(dir, "only.txt"), "a".repeat(5 * 1024 * 1024), "utf8");
+  assert.throws(() => readInbox(dir), /4 MB/);
 });

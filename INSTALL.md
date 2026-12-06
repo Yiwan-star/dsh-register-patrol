@@ -14,7 +14,7 @@
 ```bash
 git clone https://github.com/Yiwan-star/dsh-register-patrol
 cd dsh-register-patrol
-node --test test/*.test.mjs          # 应该 74 全过
+node --test test/*.test.mjs          # 应该 77 全过
 
 mkdir -p ~/.dsh/register-patrol/inbox
 cp 你的导出.txt ~/.dsh/register-patrol/inbox/

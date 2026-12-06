@@ -32,12 +32,12 @@ async function loadText(source, cwd, workspaceDir) {
   const base = cwd || process.cwd();
   if (!raw || raw === "inbox" || raw === "工作区") {
     const inbox = readInbox(workspaceDir);
-    return { text: inbox.text, path: null, workspace: workspaceDir, files: inbox.files };
+    return { text: inbox.text, path: null, workspace: workspaceDir, files: inbox.files, skipped: inbox.skipped };
   }
   const asPath = isAbsolute(raw) ? raw : resolve(base, raw);
   if (existsSync(asPath) && statSync(asPath).isDirectory()) {
     const inbox = readInbox(asPath);
-    return { text: inbox.text, path: null, workspace: asPath, files: inbox.files };
+    return { text: inbox.text, path: null, workspace: asPath, files: inbox.files, skipped: inbox.skipped };
   }
   const looksLikePath = raw.length < 512 && !raw.includes("\n") && /\.(txt|md|json|jsonl|log)$/i.test(raw);
   if (looksLikePath) {
@@ -111,7 +111,7 @@ export function createPatrolTools(defineTool, options = {}) {
     },
     async execute(args, exec) {
       const cwd = exec?.agent?.session?.cwd || exec?.cwd || process.cwd();
-      const { text, path, workspace, files } = await loadText(args.source, cwd, resolveWorkspace());
+      const { text, path, workspace, files, skipped } = await loadText(args.source, cwd, resolveWorkspace());
       const { rules } = rulesFromDisk(resolvePath());
       const store = loadRejected(resolveRejectedPath());
       const rejected = [...rejectedIds(store), ...(args.rejected || [])];
@@ -159,13 +159,16 @@ export function createPatrolTools(defineTool, options = {}) {
           judgeNote = `模型精判失败（${error.message}），这一轮只有规则结果。`;
         }
       }
+      const skippedNote = (skipped || []).length
+        ? `\n> 工作区里有 ${skipped.length} 个文件超过 4 MB 单次上限，这次没读：${skipped.join("、")}\n`
+        : "";
       const markdown = formatReport(final, {
         title: path
           ? `语域巡检 · ${String(path).split("/").pop()}`
           : workspace
             ? `语域巡检 · 工作区（${files.length} 个文件）`
             : "语域巡检",
-      }) + (judgeNote ? `\n${judgeNote}\n` : "");
+      }) + skippedNote + (judgeNote ? `\n${judgeNote}\n` : "");
       return {
         markdown,
         stats: final.stats,

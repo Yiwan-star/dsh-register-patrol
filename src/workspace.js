@@ -40,7 +40,12 @@ export function jsonlToLines(text) {
 
 /**
  * 读一个收件目录。按修改时间从旧到新拼起来，太老的文件不会挤掉新的。
- * @returns {{text: string, files: string[], lines: number}}
+ *
+ * 4 MB 的预算按「从新到旧」先挑：新的先保住，老到放不下整份的才被跳过（记进 `skipped`）。
+ * 预算用 `statSync().size` 预检，**不靠读完之后再数**——否则 inbox 里扔一个几百 MB 的导出，
+ * 会先整份读进内存再被丢掉。
+ *
+ * @returns {{text: string, files: string[], lines: number, skipped: string[]}}
  */
 export function readInbox(dir) {
   let names;
@@ -55,7 +60,7 @@ export function readInbox(dir) {
       const path = join(dir, name);
       try {
         const st = statSync(path);
-        return st.isFile() ? { name, path, mtime: st.mtimeMs } : null;
+        return st.isFile() ? { name, path, mtime: st.mtimeMs, size: st.size } : null;
       } catch {
         return null;
       }
@@ -68,13 +73,30 @@ export function readInbox(dir) {
     throw new Error(`工作区是空的：${dir}。支持的格式是 .txt / .md / .log / .jsonl。`);
   }
 
+  const chosen = [];
+  const skipped = [];
+  let bytes = 0;
+  for (let i = picked.length - 1; i >= 0; i--) {
+    const file = picked[i];
+    if (file.size > INBOX_MAX_BYTES - bytes) {
+      skipped.push(file.name);
+      continue;
+    }
+    bytes += file.size;
+    chosen.push(file);
+  }
+  chosen.reverse(); // 报告里仍按从旧到新读
+
+  if (!chosen.length) {
+    throw new Error(
+      `工作区里的文件都超过单次 4 MB 上限：${dir}。把导出切小一点，或者用 source 直接指定其中一个文件。`,
+    );
+  }
+
   const lines = [];
   const used = [];
-  let bytes = 0;
-  for (const file of picked) {
+  for (const file of chosen) {
     const raw = readFileSync(file.path, "utf8");
-    bytes += Buffer.byteLength(raw, "utf8");
-    if (bytes > INBOX_MAX_BYTES) break;
     const body = extname(file.name).toLowerCase() === ".jsonl" ? jsonlToLines(raw) : raw.split(/\r?\n/);
     for (const line of body) {
       const trimmed = String(line ?? "").trim();
@@ -82,5 +104,5 @@ export function readInbox(dir) {
     }
     used.push(file.name);
   }
-  return { text: lines.join("\n"), files: used, lines: lines.length };
+  return { text: lines.join("\n"), files: used, lines: lines.length, skipped };
 }
