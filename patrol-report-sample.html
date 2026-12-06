@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>语域巡检 · 样例</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#141210;color:#e9e3da;
+  font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:19px;font-weight:600;margin:0 0 6px}
+.meta{color:#9c948c;font-size:13px;margin-bottom:20px}
+.card{background:#1b1816;border:1px solid #2c2724;border-radius:14px;padding:14px 16px;margin:10px 0}
+.card.dropped{opacity:.42}
+.row{display:flex;gap:10px;align-items:flex-start}
+input[type=checkbox]{margin-top:5px;accent-color:#c9a06a;width:16px;height:16px;flex:none}
+.q{font-size:15px;color:#f0eae2}
+.why{color:#a89f96;font-size:13px;margin-top:6px}
+.fix{color:#c9a06a;font-size:13px;margin-top:2px}
+.badge{display:inline-block;font-size:12px;color:#8d857c;border:1px solid #37312d;
+  border-radius:999px;padding:1px 8px;margin-right:6px}
+.bar{position:sticky;bottom:0;background:#141210f2;border-top:1px solid #2c2724;
+  padding:12px 0;margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+button{background:#c9a06a;color:#1a1613;border:0;border-radius:9px;padding:9px 14px;
+  font-size:14px;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:#c9a06a;border:1px solid #4a3f33}
+pre{background:#0f0d0c;border:1px solid #2c2724;border-radius:10px;padding:10px;
+  font-size:12px;overflow:auto;max-height:180px}
+.empty{color:#9c948c}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>语域巡检 · 样例</h1>
+  <div class="meta">扫了 5 条消息，挑出 4 句，落在 3 类里。取消勾选＝否决，导出的就是否决库。<br>生成于 2026-12-06 00:28</div>
+  <div class="card" data-id="f4f3287b7892" data-label="动作过载" data-excerpt="（把书放下）（走过去）（靠着你）">
+  <div class="row">
+    <input type="checkbox" checked aria-label="要改这一句">
+    <div>
+      <div class="q"><span class="badge">动作过载</span>第 1 行</div>
+      <div class="q">「（把书放下）（走过去）（靠着你）」</div>
+      <div class="why">为什么算：一句里好几个括号动作，读起来像剧本舞台提示</div>
+      <div class="fix">怎么改：一个动作留一个括号，其余并进句子里。</div>
+    </div>
+  </div>
+</div>
+<div class="card" data-id="648f9b7ae8e0" data-label="排比对称" data-excerpt="不想闹，不想争，也不想再要什么">
+  <div class="row">
+    <input type="checkbox" checked aria-label="要改这一句">
+    <div>
+      <div class="q"><span class="badge">排比对称</span>第 2 行</div>
+      <div class="q">「不想闹，不想争，也不想再要什么」</div>
+      <div class="why">为什么算：三连排比，节奏太齐，人会说得更乱</div>
+      <div class="fix">怎么改：留一半。三连改成一句，对偶只留后半句。</div>
+    </div>
+  </div>
+</div>
+<div class="card" data-id="946b2d620c72" data-label="排比对称" data-excerpt="不是你不重要，而是我不想说">
+  <div class="row">
+    <input type="checkbox" checked aria-label="要改这一句">
+    <div>
+      <div class="q"><span class="badge">排比对称</span>第 3 行</div>
+      <div class="q">「不是你不重要，而是我不想说」</div>
+      <div class="why">为什么算：先否后正的对偶句式，像演讲稿</div>
+      <div class="fix">怎么改：留一半。三连改成一句，对偶只留后半句。</div>
+    </div>
+  </div>
+</div>
+<div class="card" data-id="f8df19623e2e" data-label="金句收尾" data-excerpt="原来活着不止一条路">
+  <div class="row">
+    <input type="checkbox" checked aria-label="要改这一句">
+    <div>
+      <div class="q"><span class="badge">金句收尾</span>第 5 行</div>
+      <div class="q">「原来活着不止一条路」</div>
+      <div class="why">为什么算：最后一句在升华/留白，不提供信息，只提供余味</div>
+      <div class="fix">怎么改：删掉这一句。话停在上一句，反而更像没说完。</div>
+    </div>
+  </div>
+</div>
+  <div class="bar">
+    <button id="copy">复制否决清单</button>
+    <button class="ghost" id="download">下载 JSON</button>
+    <button class="ghost" id="clear">全部取消</button>
+  </div>
+  <pre id="out">{"rejected":[]}</pre>
+  <div class="meta">把这段 JSON 传给 register_patrol 的 rejected 参数，被否决的句子下次不再出现。</div>
+</div>
+<script>
+const cards=[...document.querySelectorAll('.card[data-id]')];
+const out=document.getElementById('out');
+function rejected(){
+  return cards.filter(c=>!c.querySelector('input').checked)
+    .map(c=>({id:c.dataset.id,label:c.dataset.label||'',excerpt:c.dataset.excerpt||''}));
+}
+function sync(){
+  cards.forEach(c=>c.classList.toggle('dropped',!c.querySelector('input').checked));
+  out.textContent=JSON.stringify({rejected:rejected()},null,2);
+}
+cards.forEach(c=>c.querySelector('input').addEventListener('change',sync));
+document.getElementById('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(out.textContent);document.getElementById('copy').textContent='已复制';}
+  catch(e){document.getElementById('copy').textContent='复制失败，手动选';}
+  setTimeout(()=>document.getElementById('copy').textContent='复制否决清单',1200);
+};
+document.getElementById('download').onclick=()=>{
+  const blob=new Blob([out.textContent],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='patrol-rejected.json';a.click();
+  URL.revokeObjectURL(a.href);
+};
+document.getElementById('clear').onclick=()=>{cards.forEach(c=>c.querySelector('input').checked=false);sync();};
+sync();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+node_modules/
+patrol-report.html
+patrol-rejected.json
+*.log
+.DS_Store

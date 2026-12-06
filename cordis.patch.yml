@@ -1,0 +1,5 @@
+# 装进 profile 时插入的行：一个插件，注册三个工具。
+# 不声明 bundle 的话，`dsh plugin add` 只会装包，不会加载。
+- insert:
+    - id: register-patrol
+      name: 'dsh-register-patrol'

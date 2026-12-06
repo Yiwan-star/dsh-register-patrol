@@ -1,0 +1,52 @@
+{
+  "name": "dsh-register-patrol",
+  "version": "0.3.0",
+  "description": "语域巡检：把一段对话里「不像人说的话」按六类挑出来，规则可改，否决库能剪枝。命令行和 DSH 插件两种用法。",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./core": "./src/core.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "cordis.patch.yml",
+    "README.md",
+    "INSTALL.md",
+    "LICENSE",
+    "patrol-report-sample.html"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "patrol": "node bin/patrol.js"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "persona",
+    "register",
+    "writing"
+  ],
+  "license": "MIT",
+  "bin": {
+    "patrol": "bin/patrol.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
